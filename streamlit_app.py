@@ -35,8 +35,6 @@ def submit_order():
     ).collect()
 
     st.session_state["order_confirmation"] = name_on_order
-    st.session_state["smoothie_name"] = ""
-    st.session_state["smoothie_fruits"] = []
 
 
 name_on_order = st.text_input("Name on Smoothie:", key="smoothie_name")
