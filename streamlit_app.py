@@ -49,14 +49,28 @@ ingredients_list = st.multiselect(
     key="smoothie_fruits",
 )
 
-if ingredients_list:
-  ingredients_string = ''
+api_names = {
+    "Apples": "Apple",
+    "Blueberries": "Blueberry",
+}
 
-  for fruit_chosen in ingredients_list:
-    ingredients_string += fruit_chosen + ' '
-    st.subheader(fruit_chosen + 'Nutrition Information')
-    smoothiefroot_response = requests.get("https://my.smoothiefroot.com/api/fruit/" + fruit_chosen)
-    sf_df = st.dataframe(data=smoothiefroot_response.json(), use_container_width=True)
+for fruit_chosen in ingredients_list:
+    st.subheader(f"{fruit_chosen} Nutrition Information")
+    api_name = api_names.get(fruit_chosen, fruit_chosen)
+
+    try:
+        response = requests.get(
+            f"https://my.smoothiefroot.com/api/fruit/{api_name}",
+            timeout=10,
+        )
+        data = response.json()
+        if "error" in data:
+            st.info(f"No nutrition information available for {fruit_chosen}.")
+        else:
+            response.raise_for_status()
+            st.dataframe(data)
+    except (requests.RequestException, ValueError):
+        st.warning(f"Could not load nutrition information for {fruit_chosen}.")
 
 if ingredients_list:
     st.button("Submit Order", on_click=submit_order)
