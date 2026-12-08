@@ -3,8 +3,6 @@ from snowflake.snowpark.functions import col
 cnx = st.connection("snowflake")
 session = cnx.session()
 
-st.session_state["order_confirmation"] = name_on_order
-
 st.title("🥤 Customize Your Smoothie! 🥤")
 st.write("Choose the fruits you want in your custom Smoothie!")
 
@@ -35,7 +33,7 @@ def submit_order():
     ).collect()
 
     st.session_state["order_confirmation"] = name_on_order
-
+    
 
 name_on_order = st.text_input("Name on Smoothie:", key="smoothie_name")
 st.write("The name on your Smoothie will be:", name_on_order)
