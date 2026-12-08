@@ -71,7 +71,8 @@ if st.session_state.pop("show_fruit_limit_warning", False):
 for fruit_chosen in ingredients_list:
     st.subheader(f"{fruit_chosen} Nutrition Information")
     api_name = api_names.get(fruit_chosen, fruit_chosen)
-
+    api_name = api_names.get(fruit_chosen, fruit_chosen)
+    st.write(f"The search value for {fruit_chosen} is {api_name}.")
     try:
         response = requests.get(
             f"https://my.smoothiefroot.com/api/fruit/{api_name}",
