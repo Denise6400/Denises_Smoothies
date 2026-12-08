@@ -11,9 +11,16 @@ st.title("🥤 Customize Your Smoothie! 🥤")
 st.write("Choose the fruits you want in your custom Smoothie!")
 
 session = st.connection("snowflake").session()
-my_dataframe = session.table("smoothies.public.fruit_options").select(
-    col("FRUIT_NAME")
+fruit_rows = (
+    session.table("SMOOTHIES.PUBLIC.FRUIT_OPTIONS")
+    .select("FRUIT_NAME", "SEARCH_ON")
+    .collect()
 )
+
+api_names = {
+    row["FRUIT_NAME"]: row["SEARCH_ON"] or row["FRUIT_NAME"]
+    for row in fruit_rows
+}
 
 
 def submit_order():
@@ -42,17 +49,22 @@ def submit_order():
 name_on_order = st.text_input("Name on Smoothie:", key="smoothie_name")
 st.write("The name on your Smoothie will be:", name_on_order)
 
+def check_fruit_limit():
+    selected = st.session_state["smoothie_fruits"]
+    if len(selected) > 5:
+        st.session_state["smoothie_fruits"] = selected[:5]
+        st.session_state["show_fruit_limit_warning"] = True
+
+
 ingredients_list = st.multiselect(
     "Choose up to 5 ingredients:",
-    my_dataframe,
-    max_selections=5,
+    list(api_names),
     key="smoothie_fruits",
+    on_change=check_fruit_limit,
 )
 
-api_names = {
-    "Apples": "Apple",
-    "Blueberries": "Blueberry",
-}
+if st.session_state.pop("show_fruit_limit_warning", False):
+    st.warning("You can choose up to 5 fruits. Remove one before adding another.")
 
 for fruit_chosen in ingredients_list:
     st.subheader(f"{fruit_chosen} Nutrition Information")
