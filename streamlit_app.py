@@ -51,3 +51,7 @@ if ingredients_list:
 confirmed_name = st.session_state.pop("order_confirmation", None)
 if confirmed_name:
     st.success(f"Your smoothie is ordered, {confirmed_name}!", icon="✅")
+
+import requests  
+smoothiefroot_response = requests.get("[https://my.smoothiefroot.com/api/fruit/watermelon](https://my.smoothiefroot.com/api/fruit/watermelon)")  
+st.text(smoothiefroot_response)
