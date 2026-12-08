@@ -3,6 +3,10 @@ from snowflake.snowpark.functions import col
 cnx = st.connection("snowflake")
 session = cnx.session()
 
+import requests  
+smoothiefroot_response = requests.get("https://my.smoothiefroot.com/api/fruit/watermelon")  
+sf_df = st.dataframe(data=smoothiefroot_response.json(), use_container_width=True
+                     
 st.title("🥤 Customize Your Smoothie! 🥤")
 st.write("Choose the fruits you want in your custom Smoothie!")
 
@@ -52,6 +56,4 @@ confirmed_name = st.session_state.pop("order_confirmation", None)
 if confirmed_name:
     st.success(f"Your smoothie is ordered, {confirmed_name}!", icon="✅")
 
-import requests  
-smoothiefroot_response = requests.get("https://my.smoothiefroot.com/api/fruit/watermelon")  
-sf_df = st.dataframe(data=smoothiefroot_response.json(), use_container_width=True
+
